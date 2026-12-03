@@ -92,6 +92,20 @@ internal fun PlaybackSubtitlesSection(
         onToggle = { onUpdate { setSubtitleStripSdh(!style.stripSdh) } },
         enabled = enabled
     )
+    SettingsToggleRow(
+        title = stringResource(R.string.sub_mute_filter),
+        subtitle = stringResource(R.string.sub_mute_filter_desc),
+        checked = style.muteFilterEnabled,
+        onToggle = { onUpdate { setMuteFilterEnabled(!style.muteFilterEnabled) } },
+        enabled = enabled
+    )
+    SettingsToggleRow(
+        title = stringResource(R.string.sub_mute_filter_whole_line),
+        subtitle = stringResource(R.string.sub_mute_filter_whole_line_desc),
+        checked = style.muteFilterWholeLine,
+        onToggle = { onUpdate { setMuteFilterWholeLine(!style.muteFilterWholeLine) } },
+        enabled = enabled && style.muteFilterEnabled
+    )
 
     SettingsSectionLabel(text = stringResource(R.string.sub_style_label))
     SettingsActionRow(

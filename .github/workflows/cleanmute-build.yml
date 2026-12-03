@@ -1,0 +1,67 @@
+name: Build CleanMute APK
+
+# Builds the Mi Box APK with the word-list mute filter.
+# Runs on every push to dev (including "Sync fork") and from the Actions tab via "Run workflow".
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cleanmute-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build CleanMute APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Prepare local properties
+        run: |
+          touch local.properties
+          touch local.dev.properties
+
+      - name: Use the fixed CleanMute signing key
+        # The same key every build, so new versions install over old ones and keep your settings.
+        run: |
+          {
+            echo "NUVIO_RELEASE_STORE_FILE=$GITHUB_WORKSPACE/cleanmute/cleanmute.jks"
+            echo "NUVIO_RELEASE_KEY_ALIAS=cleanmute"
+            echo "NUVIO_RELEASE_KEY_PASSWORD=cleanmute"
+            echo "NUVIO_RELEASE_STORE_PASSWORD=cleanmute"
+          } >> "$GITHUB_ENV"
+
+      - name: Fetch Usenet Android sidecars
+        run: |
+          python3 native/usenet/scripts/fetch_prebuilts.py
+          python3 native/usenet/scripts/check_prebuilts.py
+
+      - name: Test mute filter and build APK
+        run: ./gradlew :app:testFullDebugUnitTest --tests '*MuteFilterTest' :app:assembleFullDebug --stacktrace
+
+      - name: Publish APK to the "cleanmute-latest" release
+        # Gives a fixed download link that works in the Downloader app on the TV box:
+        # https://github.com/<you>/NuvioTV/releases/download/cleanmute-latest/CleanMute.apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/full/debug/app-full-universal-debug.apk CleanMute.apk
+          gh release delete cleanmute-latest --yes --cleanup-tag || true
+          gh release create cleanmute-latest CleanMute.apk \
+            --title "CleanMute (latest build)" \
+            --notes "Built from ${GITHUB_SHA::7}. Install CleanMute.apk on the TV box." \
+            --target "$GITHUB_SHA"

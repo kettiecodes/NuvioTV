@@ -962,6 +962,10 @@
     <string name="sub_show_only_preferred_languages_needs_language">Choose a preferred or secondary subtitle language first</string>
     <string name="sub_strip_sdh">Strip SDH subtitles</string>
     <string name="sub_strip_sdh_desc">Hide sound descriptions and speaker labels from text subtitles</string>
+    <string name="sub_mute_filter">Mute filtered words</string>
+    <string name="sub_mute_filter_desc">Mutes the sound around words from the mute list, found through the subtitles. A subtitle track must be on.</string>
+    <string name="sub_mute_filter_whole_line">Mute the whole line</string>
+    <string name="sub_mute_filter_whole_line_desc">Safer but mutes more: silences the entire subtitle line instead of just the word</string>
     <string name="sub_organization">Subtitle Organization</string>
     <string name="sub_size">Size</string>
     <string name="sub_vertical_offset">Vertical Offset</string>

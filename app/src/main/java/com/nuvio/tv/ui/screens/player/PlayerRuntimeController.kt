@@ -669,6 +669,8 @@ class PlayerRuntimeController(
     internal var ffmpegAudioRenderer: FfmpegAudioRenderer? = null
     internal var mpvView: NuvioMpvSurfaceView? = null
     internal val subtitleCueTracker = SubtitleCueTracker()
+    internal var muteFilterJob: Job? = null
+    internal val muteFilterState = MuteFilterState()
     internal val styledSubtitles = StyledSubtitlePresenter()
     internal var mpvInitializationInProgress: Boolean = false
     internal var mpvMediaLoadPrepared: Boolean = false
@@ -843,6 +845,7 @@ class PlayerRuntimeController(
         // causing the resume seek to be silently lost when ExoPlayer's STATE_READY
         // fired before the DB read completed.
         observeSubtitleSettings()
+        startMuteFilter()
         if (contentType.equals("cloud", ignoreCase = true)) {
             initializeCloudPlaybackSequence()
         } else {
@@ -907,6 +910,7 @@ class PlayerRuntimeController(
     }
 
     fun onCleared() {
+        muteFilterJob?.cancel()
         playerSession.close()
         stopServerPlayback()
         cancelStreamFallback()

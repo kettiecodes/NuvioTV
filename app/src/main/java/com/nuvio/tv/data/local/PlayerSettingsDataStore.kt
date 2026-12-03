@@ -152,6 +152,8 @@ data class SubtitleStyleSettings(
     val useForcedSubtitles: Boolean = true,
     val showOnlyPreferredLanguages: Boolean = false,
     val stripSdh: Boolean = true,
+    val muteFilterEnabled: Boolean = false,
+    val muteFilterWholeLine: Boolean = false,
     val size: Int = 120, // Percentage (50-200)
     val verticalOffset: Int = 5, // Percentage from bottom (-20 to 50)
     val bold: Boolean = false,
@@ -785,6 +787,8 @@ class PlayerSettingsDataStore @Inject constructor(
     private val subtitleUseForcedSubtitlesKey = booleanPreferencesKey("subtitle_use_forced_subtitles")
     private val subtitleShowOnlyPreferredLanguagesKey = booleanPreferencesKey("subtitle_show_only_preferred_languages")
     private val subtitleStripSdhKey = booleanPreferencesKey("subtitle_strip_sdh")
+    private val muteFilterEnabledKey = booleanPreferencesKey("mute_filter_enabled")
+    private val muteFilterWholeLineKey = booleanPreferencesKey("mute_filter_whole_line")
     private val subtitleSizeKey = intPreferencesKey("subtitle_size")
     private val subtitleVerticalOffsetKey = intPreferencesKey("subtitle_vertical_offset")
     private val subtitleBoldKey = booleanPreferencesKey("subtitle_bold")
@@ -1265,6 +1269,8 @@ class PlayerSettingsDataStore @Inject constructor(
                             prefs[subtitleSecondaryLanguageKey]?.let(::normalizeSelectableLanguageCode) == SUBTITLE_LANGUAGE_FORCED,
                         showOnlyPreferredLanguages = prefs[subtitleShowOnlyPreferredLanguagesKey] ?: false,
                         stripSdh = prefs[subtitleStripSdhKey] ?: false,
+                        muteFilterEnabled = prefs[muteFilterEnabledKey] ?: false,
+                        muteFilterWholeLine = prefs[muteFilterWholeLineKey] ?: false,
                         size = prefs[subtitleSizeKey] ?: 100,
                         verticalOffset = prefs[subtitleVerticalOffsetKey] ?: 5,
                         bold = prefs[subtitleBoldKey] ?: false,
@@ -2044,6 +2050,18 @@ class PlayerSettingsDataStore @Inject constructor(
     suspend fun setSubtitleStripSdh(enabled: Boolean) {
         store().edit { prefs ->
             prefs[subtitleStripSdhKey] = enabled
+        }
+    }
+
+    suspend fun setMuteFilterEnabled(enabled: Boolean) {
+        store().edit { prefs ->
+            prefs[muteFilterEnabledKey] = enabled
+        }
+    }
+
+    suspend fun setMuteFilterWholeLine(enabled: Boolean) {
+        store().edit { prefs ->
+            prefs[muteFilterWholeLineKey] = enabled
         }
     }
 

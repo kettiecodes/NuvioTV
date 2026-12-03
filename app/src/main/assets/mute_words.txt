@@ -1,0 +1,52 @@
+# CleanMute word list
+# One word or phrase per line. Matching ignores upper/lower case.
+# Lines starting with # are notes and are ignored.
+# Longer phrases are matched first, so "oh my god" mutes the whole phrase.
+# Edit this file on GitHub, then rebuild the app, to change what gets muted.
+
+# --- God ---
+oh my god
+oh my gosh
+my god
+oh god
+good god
+dear god
+god almighty
+god damn
+goddamn
+goddamned
+goddamnit
+goddammit
+god dammit
+god damnit
+for god's sake
+for gods sake
+swear to god
+god knows
+thank god
+omg
+god
+
+# --- Jesus / Christ ---
+jesus christ
+jesus h christ
+jesus h. christ
+sweet jesus
+holy jesus
+jesus wept
+for christ's sake
+for christs sake
+christ almighty
+holy christ
+jesus
+christ
+jeez
+geez
+jesus christ almighty
+
+# --- Lord ---
+oh my lord
+good lord
+oh lord
+lord almighty
+lord have mercy

@@ -308,6 +308,14 @@ class PlaybackSettingsViewModel @Inject constructor(
         playerSettingsDataStore.setSubtitleStripSdh(enabled)
     }
 
+    suspend fun setMuteFilterEnabled(enabled: Boolean) {
+        playerSettingsDataStore.setMuteFilterEnabled(enabled)
+    }
+
+    suspend fun setMuteFilterWholeLine(enabled: Boolean) {
+        playerSettingsDataStore.setMuteFilterWholeLine(enabled)
+    }
+
     suspend fun setSubtitleSize(size: Int) {
         playerSettingsDataStore.setSubtitleSize(size)
     }
