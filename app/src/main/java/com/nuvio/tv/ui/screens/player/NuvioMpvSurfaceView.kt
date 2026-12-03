@@ -396,6 +396,16 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         }
     }
 
+    /** Used by the word-list mute filter; separate from "volume", which carries amplification. */
+    fun setFilterMuted(muted: Boolean) {
+        if (!initialized) return
+        runCatching {
+            mpv.setPropertyBoolean("mute", muted)
+        }.onFailure {
+            Log.w(TAG, "Failed to set mute filter on mpv (muted=$muted): ${it.message}")
+        }
+    }
+
     fun setAudioDelayMs(delayMs: Int) {
         if (!initialized) return
         runCatching {
