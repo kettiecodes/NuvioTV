@@ -30,6 +30,7 @@ internal fun PlayerRuntimeController.startMuteFilter() {
 private fun PlayerRuntimeController.tickMuteFilter(matcher: MuteWordMatcher) {
     val state = muteFilterState
     val style = currentPlayerSettingsForReport.subtitleStyle
+    applyMuteFilterSubtitleHiding(style.muteFilterEnabled && style.muteFilterHideSubtitles)
     if (!style.muteFilterEnabled || matcher.isEmpty) {
         state.resetTiming()
         applyMuteFilterOutput(false)
@@ -97,4 +98,26 @@ private fun PlayerRuntimeController.applyMuteFilterOutput(muted: Boolean) {
     }
     state.appliedTarget = target
     state.appliedMuted = muted
+}
+
+/**
+ * Hides the on-screen subtitles while leaving the track selected, so cues keep arriving for
+ * the filter. Re-applied every tick because the player views can be recreated mid-session.
+ */
+private fun PlayerRuntimeController.applyMuteFilterSubtitleHiding(hidden: Boolean) {
+    val state = muteFilterState
+    mpvView?.setFilterHidesSubtitles(hidden)
+    val playerView = exoPlayerView
+    if (hidden) {
+        playerView?.subtitleView?.let { if (it.visibility != android.view.View.INVISIBLE) it.visibility = android.view.View.INVISIBLE }
+        playerView?.findViewById<android.view.View>(com.nuvio.tv.R.id.libass_overlay_container_gl)?.let {
+            if (it.visibility != android.view.View.INVISIBLE) it.visibility = android.view.View.INVISIBLE
+        }
+        state.hidingSubtitles = true
+    } else if (state.hidingSubtitles) {
+        playerView?.subtitleView?.visibility = android.view.View.VISIBLE
+        playerView?.findViewById<android.view.View>(com.nuvio.tv.R.id.libass_overlay_container_gl)?.visibility =
+            android.view.View.VISIBLE
+        state.hidingSubtitles = false
+    }
 }

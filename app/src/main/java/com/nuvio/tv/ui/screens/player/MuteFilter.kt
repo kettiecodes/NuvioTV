@@ -100,6 +100,7 @@ internal class MuteFilterState {
     var lastPositionMs: Long = -1L
     var appliedMuted: Boolean = false
     var appliedTarget: Any? = null
+    var hidingSubtitles: Boolean = false
 
     fun resetTiming() {
         lastText = null

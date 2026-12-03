@@ -106,6 +106,13 @@ internal fun PlaybackSubtitlesSection(
         onToggle = { onUpdate { setMuteFilterWholeLine(!style.muteFilterWholeLine) } },
         enabled = enabled && style.muteFilterEnabled
     )
+    SettingsToggleRow(
+        title = stringResource(R.string.sub_mute_filter_hide),
+        subtitle = stringResource(R.string.sub_mute_filter_hide_desc),
+        checked = style.muteFilterHideSubtitles,
+        onToggle = { onUpdate { setMuteFilterHideSubtitles(!style.muteFilterHideSubtitles) } },
+        enabled = enabled && style.muteFilterEnabled
+    )
 
     SettingsSectionLabel(text = stringResource(R.string.sub_style_label))
     SettingsActionRow(

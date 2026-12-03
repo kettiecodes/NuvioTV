@@ -61,6 +61,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
     private var currentAspectMode: AspectMode = AspectMode.ORIGINAL
     private var pendingAspectRetryCount = 0
     private var styledSubtitlesEnabled = false
+    private var filterHidesSubtitles = false
     private var lastAppliedSubtitleStyle: SubtitleStyleSettings = SubtitleStyleSettings()
     private var lastAppliedAssSubtitleStyle: SubtitleStyleSettings =
         SubtitleStyleSettings(size = SubtitleStyleSettings.ASS_SIZE_DEFAULT)
@@ -202,7 +203,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
             // Let mpv choose the default streams for every new media load.
             mpv.setPropertyString("aid", "auto")
             mpv.setPropertyString("sid", "auto")
-            mpv.setPropertyBoolean("sub-visibility", !styledSubtitlesEnabled)
+            mpv.setPropertyBoolean("sub-visibility", !styledSubtitlesEnabled && !filterHidesSubtitles)
         }.onFailure {
             Log.w(TAG, "Failed to reset default A/V track selection: ${it.message}")
         }
@@ -290,7 +291,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
             val styled = enabled && codec != null && codec in MPV_STYLED_SUBTITLE_CODECS
             val sid = mpv.getPropertyString(MPV_SID_PROPERTY)
             if (sid != null && sid != "no" && sid != "false") {
-                mpv.setPropertyBoolean("sub-visibility", !styled)
+                mpv.setPropertyBoolean("sub-visibility", !styled && !filterHidesSubtitles)
             }
             if (styled) mpv.getPropertyString("sub-text/ass") ?: mpv.getPropertyString(MPV_SUB_TEXT_PROPERTY) else null
         }.getOrNull()
@@ -393,6 +394,24 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
             mpv.setPropertyDouble("sub-delay", delayMs / 1000.0)
         }.onFailure {
             Log.w(TAG, "Failed to set subtitle delay on mpv: ${it.message}")
+        }
+    }
+
+    /**
+     * Hides subtitles on screen while mpv keeps decoding them, so the mute filter can still
+     * read the text. Styled subtitles are hidden separately in the Compose overlay.
+     */
+    fun setFilterHidesSubtitles(hidden: Boolean) {
+        if (filterHidesSubtitles == hidden) return
+        filterHidesSubtitles = hidden
+        if (!initialized) return
+        runCatching {
+            val sid = mpv.getPropertyString(MPV_SID_PROPERTY)
+            if (sid != null && sid != "no" && sid != "false") {
+                mpv.setPropertyBoolean("sub-visibility", !hidden && !styledSubtitlesEnabled)
+            }
+        }.onFailure {
+            Log.w(TAG, "Failed to change subtitle visibility for mute filter: ${it.message}")
         }
     }
 
@@ -678,7 +697,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
     fun selectSubtitleTrackById(trackId: Int): Boolean {
         if (!initialized) return false
         return runCatching {
-            mpv.setPropertyBoolean("sub-visibility", !styledSubtitlesEnabled)
+            mpv.setPropertyBoolean("sub-visibility", !styledSubtitlesEnabled && !filterHidesSubtitles)
             mpv.setPropertyInt("sid", trackId)
             true
         }.getOrElse {
@@ -718,7 +737,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
                 else ->
                     mpv.command("sub-add", url, "cached")
             }
-            mpv.setPropertyBoolean("sub-visibility", !styledSubtitlesEnabled)
+            mpv.setPropertyBoolean("sub-visibility", !styledSubtitlesEnabled && !filterHidesSubtitles)
             true
         }.getOrElse {
             Log.w(TAG, "Failed to add external subtitle: ${it.message}")
@@ -747,7 +766,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
                 safeTitle != null -> mpv.command("sub-add", path, "select", safeTitle)
                 else -> mpv.command("sub-add", path, "select")
             }
-            mpv.setPropertyBoolean("sub-visibility", !styledSubtitlesEnabled)
+            mpv.setPropertyBoolean("sub-visibility", !styledSubtitlesEnabled && !filterHidesSubtitles)
             val added = mpv.getPropertyString("sid")?.toIntOrNull()
             if (replaceTrackId != null && replaceTrackId != added) removeSubtitleTrack(replaceTrackId)
             added
