@@ -154,6 +154,7 @@ data class SubtitleStyleSettings(
     val stripSdh: Boolean = true,
     val muteFilterEnabled: Boolean = false,
     val muteFilterWholeLine: Boolean = false,
+    val muteFilterHideSubtitles: Boolean = false,
     val size: Int = 120, // Percentage (50-200)
     val verticalOffset: Int = 5, // Percentage from bottom (-20 to 50)
     val bold: Boolean = false,
@@ -789,6 +790,7 @@ class PlayerSettingsDataStore @Inject constructor(
     private val subtitleStripSdhKey = booleanPreferencesKey("subtitle_strip_sdh")
     private val muteFilterEnabledKey = booleanPreferencesKey("mute_filter_enabled")
     private val muteFilterWholeLineKey = booleanPreferencesKey("mute_filter_whole_line")
+    private val muteFilterHideSubtitlesKey = booleanPreferencesKey("mute_filter_hide_subtitles")
     private val subtitleSizeKey = intPreferencesKey("subtitle_size")
     private val subtitleVerticalOffsetKey = intPreferencesKey("subtitle_vertical_offset")
     private val subtitleBoldKey = booleanPreferencesKey("subtitle_bold")
@@ -1271,6 +1273,7 @@ class PlayerSettingsDataStore @Inject constructor(
                         stripSdh = prefs[subtitleStripSdhKey] ?: false,
                         muteFilterEnabled = prefs[muteFilterEnabledKey] ?: false,
                         muteFilterWholeLine = prefs[muteFilterWholeLineKey] ?: false,
+                        muteFilterHideSubtitles = prefs[muteFilterHideSubtitlesKey] ?: false,
                         size = prefs[subtitleSizeKey] ?: 100,
                         verticalOffset = prefs[subtitleVerticalOffsetKey] ?: 5,
                         bold = prefs[subtitleBoldKey] ?: false,
@@ -2062,6 +2065,12 @@ class PlayerSettingsDataStore @Inject constructor(
     suspend fun setMuteFilterWholeLine(enabled: Boolean) {
         store().edit { prefs ->
             prefs[muteFilterWholeLineKey] = enabled
+        }
+    }
+
+    suspend fun setMuteFilterHideSubtitles(enabled: Boolean) {
+        store().edit { prefs ->
+            prefs[muteFilterHideSubtitlesKey] = enabled
         }
     }
 
