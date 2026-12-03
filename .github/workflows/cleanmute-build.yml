@@ -59,9 +59,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/full/debug/app-full-universal-debug.apk CleanMute.apk
+          # CleanMute.apk: 32-bit ARM build, which runs on every Mi Box (and any ARM TV box) and
+          # needs far less storage to install than the all-devices build.
+          cp app/build/outputs/apk/full/debug/app-full-armeabi-v7a-debug.apk CleanMute.apk
+          cp app/build/outputs/apk/full/debug/app-full-universal-debug.apk CleanMute-universal.apk
           gh release delete cleanmute-latest --yes --cleanup-tag || true
-          gh release create cleanmute-latest CleanMute.apk \
+          gh release create cleanmute-latest CleanMute.apk CleanMute-universal.apk \
             --title "CleanMute (latest build)" \
             --notes "Built from ${GITHUB_SHA::7}. Install CleanMute.apk on the TV box." \
             --target "$GITHUB_SHA"
