@@ -967,7 +967,7 @@
     <string name="sub_mute_filter_whole_line">Mute the whole line</string>
     <string name="sub_mute_filter_whole_line_desc">Safer but mutes more: silences the entire subtitle line instead of just the word</string>
     <string name="sub_mute_filter_hide">Hide subtitles while muting</string>
-    <string name="sub_mute_filter_hide_desc">Keep a subtitle track on for the mute filter but don't show it on screen</string>
+    <string name="sub_mute_filter_hide_desc">Keep a subtitle track on for the mute filter but do not show it on screen</string>
     <string name="sub_organization">Subtitle Organization</string>
     <string name="sub_size">Size</string>
     <string name="sub_vertical_offset">Vertical Offset</string>
