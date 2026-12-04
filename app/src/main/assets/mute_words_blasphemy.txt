@@ -1,8 +1,7 @@
-# CleanMute word list
-# One word or phrase per line. Matching ignores upper/lower case.
-# Lines starting with # are notes and are ignored.
-# Longer phrases are matched first, so "oh my god" mutes the whole phrase.
-# Edit this file on GitHub, then rebuild the app, to change what gets muted.
+# Blasphemy word list (CleanMute preset)
+# One word or phrase per line, case is ignored. A * at the end of a word also matches
+# longer forms of it ("goddamn*" matches goddamned). Individual words can be switched
+# off in the app under Settings > Playback > Subtitles > Words to mute.
 
 # --- God ---
 oh my god

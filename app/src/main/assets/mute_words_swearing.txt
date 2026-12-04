@@ -1,0 +1,61 @@
+# Swearing word list (CleanMute preset)
+# One word or phrase per line, case is ignored. A * at the end of a word also matches
+# longer forms of it ("fuck*" matches fucking, fucked, fucker).
+
+fuck*
+motherfuck*
+mother fucker
+mofo
+wtf
+stfu
+shit*
+bullshit*
+horseshit
+dipshit
+shitty
+bitch*
+son of a bitch
+sonofabitch
+bastard*
+asshole*
+arsehole*
+ass
+arse
+asses
+jackass
+dumbass
+smartass
+badass
+kiss my ass
+cunt*
+dick
+dicks
+dickhead*
+cock
+cocks
+cocksucker*
+prick
+pricks
+pussy
+pussies
+twat*
+wanker*
+wank*
+bollocks
+bloody hell
+bugger*
+piss
+pissed
+pissing
+piss off
+damn
+damned
+dammit
+damnit
+hell
+what the hell
+slut*
+whore*
+douche*
+crap
+crappy

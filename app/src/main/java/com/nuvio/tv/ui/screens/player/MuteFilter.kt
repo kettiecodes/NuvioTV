@@ -20,7 +20,14 @@ internal class MuteWordMatcher(phrases: List<String>) {
         // Longer phrases first so "oh my god" wins over "god" at the same position.
         .sortedByDescending { it.length }
         .map { phrase ->
-            phrase.split(WHITESPACE).joinToString("""[\s\-,.!?]+""") { Regex.escape(it) }
+            phrase.split(WHITESPACE).joinToString("""[\s\-,.!?]+""") { token ->
+                // A trailing * also matches longer forms of the word: "fuck*" -> fucking.
+                if (token.length > 1 && token.endsWith("*")) {
+                    Regex.escape(token.dropLast(1)) + """[\p{L}\p{N}']*"""
+                } else {
+                    Regex.escape(token.trimEnd('*'))
+                }
+            }
         }
         .takeIf { it.isNotEmpty() }
         ?.let { alternatives ->
@@ -79,16 +86,46 @@ internal object MuteFilterTiming {
         }
 }
 
-internal object MuteWordList {
-    private const val ASSET_NAME = "mute_words.txt"
+/** The built-in word lists shipped in assets/mute_words_<id>.txt. */
+internal object MuteWordPresets {
+    const val BLASPHEMY = "blasphemy"
+    const val SWEARING = "swearing"
+    const val SLURS = "slurs"
+    val ids: List<String> = listOf(BLASPHEMY, SWEARING, SLURS)
 
-    fun load(context: Context): MuteWordMatcher {
-        val phrases = runCatching {
-            context.assets.open(ASSET_NAME).bufferedReader().useLines { lines ->
-                lines.map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() }.toList()
-            }
-        }.getOrDefault(emptyList())
-        return MuteWordMatcher(phrases)
+    @Volatile
+    private var cache: Map<String, List<String>>? = null
+
+    /** Words of every preset, in file order. Reads the assets once. */
+    fun load(context: Context): Map<String, List<String>> {
+        cache?.let { return it }
+        val loaded = ids.associateWith { id ->
+            runCatching {
+                context.assets.open("mute_words_$id.txt").bufferedReader().useLines { lines ->
+                    lines.map { it.substringBefore('#').trim() }
+                        .filter { it.isNotEmpty() }
+                        .distinctBy { it.lowercase() }
+                        .toList()
+                }
+            }.getOrDefault(emptyList())
+        }
+        cache = loaded
+        return loaded
+    }
+}
+
+/** What the user picked: which lists are on, which of their words are off, and their own words. */
+internal data class MuteWordSelection(
+    val presets: Set<String>,
+    val allowedWords: Set<String>,
+    val customWords: List<String>
+) {
+    fun phrases(presetWords: Map<String, List<String>>): List<String> {
+        val fromPresets = MuteWordPresets.ids
+            .filter { it in presets }
+            .flatMap { presetWords[it].orEmpty() }
+            .filter { it.lowercase() !in allowedWords }
+        return fromPresets + customWords
     }
 }
 
@@ -100,6 +137,8 @@ internal class MuteFilterState {
     var lastPositionMs: Long = -1L
     var appliedMuted: Boolean = false
     var appliedTarget: Any? = null
+    var selection: MuteWordSelection? = null
+    var matcher: MuteWordMatcher = MuteWordMatcher(emptyList())
     var hidingSubtitles: Boolean = false
 
     fun resetTiming() {

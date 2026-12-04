@@ -106,6 +106,13 @@ internal fun PlaybackSubtitlesSection(
         onToggle = { onUpdate { setMuteFilterWholeLine(!style.muteFilterWholeLine) } },
         enabled = enabled && style.muteFilterEnabled
     )
+    SettingsActionRow(
+        title = "Words to mute",
+        subtitle = null,
+        value = muteWordsSummary(style),
+        enabled = enabled && style.muteFilterEnabled,
+        onClick = { onOpenDialog(PlaybackDialog.MUTE_WORDS) }
+    )
     SettingsToggleRow(
         title = stringResource(R.string.sub_mute_filter_hide),
         subtitle = stringResource(R.string.sub_mute_filter_hide_desc),
@@ -231,6 +238,10 @@ internal fun SubtitleSettingsDialogs(
                 onUpdate { setSubtitleSecondaryLanguage(language) }
                 onDismiss()
             },
+            onDismiss = onDismiss
+        )
+        PlaybackDialog.MUTE_WORDS -> MuteWordsDialog(
+            style = style,
             onDismiss = onDismiss
         )
         PlaybackDialog.SUBTITLE_APPEARANCE -> SubtitleAppearanceDialog(
