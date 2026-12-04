@@ -19,12 +19,28 @@ private const val MUTE_FILTER_FORWARD_JUMP_MS = 3_000L
 internal fun PlayerRuntimeController.startMuteFilter() {
     muteFilterJob?.cancel()
     muteFilterJob = scope.launch {
-        val matcher = withContext(Dispatchers.IO) { MuteWordList.load(context) }
+        val presetWords = withContext(Dispatchers.IO) { MuteWordPresets.load(context) }
         while (isActive) {
-            runCatching { tickMuteFilter(matcher) }
+            runCatching { tickMuteFilter(currentMuteMatcher(presetWords)) }
             delay(MUTE_FILTER_TICK_MS)
         }
     }
+}
+
+/** Rebuilds the matcher only when the word choices change. */
+private fun PlayerRuntimeController.currentMuteMatcher(presetWords: Map<String, List<String>>): MuteWordMatcher {
+    val style = currentPlayerSettingsForReport.subtitleStyle
+    val selection = MuteWordSelection(
+        presets = style.muteFilterPresets,
+        allowedWords = style.muteFilterAllowedWords,
+        customWords = style.muteFilterCustomWords
+    )
+    val state = muteFilterState
+    if (selection != state.selection) {
+        state.selection = selection
+        state.matcher = MuteWordMatcher(selection.phrases(presetWords))
+    }
+    return state.matcher
 }
 
 private fun PlayerRuntimeController.tickMuteFilter(matcher: MuteWordMatcher) {

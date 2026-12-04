@@ -320,6 +320,18 @@ class PlaybackSettingsViewModel @Inject constructor(
         playerSettingsDataStore.setMuteFilterHideSubtitles(enabled)
     }
 
+    suspend fun setMuteFilterPresetEnabled(presetId: String, enabled: Boolean) {
+        playerSettingsDataStore.setMuteFilterPresetEnabled(presetId, enabled)
+    }
+
+    suspend fun setMuteFilterWordAllowed(word: String, allowed: Boolean) {
+        playerSettingsDataStore.setMuteFilterWordAllowed(word, allowed)
+    }
+
+    suspend fun setMuteFilterCustomWords(words: List<String>) {
+        playerSettingsDataStore.setMuteFilterCustomWords(words)
+    }
+
     suspend fun setSubtitleSize(size: Int) {
         playerSettingsDataStore.setSubtitleSize(size)
     }

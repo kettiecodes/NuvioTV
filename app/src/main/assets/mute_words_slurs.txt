@@ -1,0 +1,52 @@
+# Slurs word list (CleanMute preset)
+# Racial, ethnic, homophobic, transphobic and ableist slurs.
+# One word or phrase per line, case is ignored. A * at the end of a word also matches
+# longer forms of it.
+
+nigger*
+nigga*
+negro
+negroes
+coon
+coons
+chink*
+gook*
+spic
+spics
+wetback*
+beaner*
+kike*
+raghead*
+towelhead*
+sand nigger*
+paki
+pakis
+kaffir*
+kaffer*
+coolie*
+gyp
+gypped
+wop
+wops
+dago*
+cracker
+honky*
+redskin*
+squaw*
+jap
+japs
+faggot*
+fag
+fags
+dyke
+dykes
+tranny
+trannies
+shemale*
+retard
+retards
+retarded
+spaz
+spastic*
+mongoloid*
+cripple

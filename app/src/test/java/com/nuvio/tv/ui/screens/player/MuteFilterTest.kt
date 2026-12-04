@@ -49,4 +49,26 @@ class MuteFilterTest {
         assertTrue(empty.isEmpty)
         assertTrue(empty.find("god").isEmpty())
     }
+
+    @Test
+    fun `star matches longer forms of a word only`() {
+        val swear = MuteWordMatcher(listOf("curse*", "ass"))
+        assertEquals(1, swear.find("He was cursed again").size)
+        assertEquals(1, swear.find("Curse it").size)
+        assertTrue(swear.find("I assume so, cur").isEmpty())
+    }
+
+    @Test
+    fun `selection combines lists, own words and switched-off words`() {
+        val presets = mapOf(
+            MuteWordPresets.BLASPHEMY to listOf("god", "jesus"),
+            MuteWordPresets.SWEARING to listOf("damn")
+        )
+        val selection = MuteWordSelection(
+            presets = setOf(MuteWordPresets.BLASPHEMY),
+            allowedWords = setOf("god"),
+            customWords = listOf("gosh")
+        )
+        assertEquals(listOf("jesus", "gosh"), selection.phrases(presets))
+    }
 }

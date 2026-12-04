@@ -137,6 +137,9 @@ val AVAILABLE_TMDB_LANGUAGES = AVAILABLE_SUBTITLE_LANGUAGES + listOf(
     SubtitleLanguage("en-GB", "English (United Kingdom)"),
 )
 
+internal val MUTE_FILTER_DEFAULT_PRESETS: Set<String> = setOf("blasphemy")
+internal const val MUTE_FILTER_MAX_CUSTOM_WORDS = 500
+
 private fun isSubtitleLanguageChoice(language: String?): Boolean {
     val normalized = language?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return false
     return normalized != "none" && normalized != SUBTITLE_LANGUAGE_FORCED
@@ -155,6 +158,12 @@ data class SubtitleStyleSettings(
     val muteFilterEnabled: Boolean = false,
     val muteFilterWholeLine: Boolean = false,
     val muteFilterHideSubtitles: Boolean = false,
+    /** Built-in word lists that are switched on (ids from MuteWordPresets). */
+    val muteFilterPresets: Set<String> = MUTE_FILTER_DEFAULT_PRESETS,
+    /** Words from the built-in lists that the user switched off. */
+    val muteFilterAllowedWords: Set<String> = emptySet(),
+    /** The user's own words and phrases, in the order they were added. */
+    val muteFilterCustomWords: List<String> = emptyList(),
     val size: Int = 120, // Percentage (50-200)
     val verticalOffset: Int = 5, // Percentage from bottom (-20 to 50)
     val bold: Boolean = false,
@@ -791,6 +800,9 @@ class PlayerSettingsDataStore @Inject constructor(
     private val muteFilterEnabledKey = booleanPreferencesKey("mute_filter_enabled")
     private val muteFilterWholeLineKey = booleanPreferencesKey("mute_filter_whole_line")
     private val muteFilterHideSubtitlesKey = booleanPreferencesKey("mute_filter_hide_subtitles")
+    private val muteFilterPresetsKey = stringSetPreferencesKey("mute_filter_presets")
+    private val muteFilterAllowedWordsKey = stringSetPreferencesKey("mute_filter_allowed_words")
+    private val muteFilterCustomWordsKey = stringPreferencesKey("mute_filter_custom_words")
     private val subtitleSizeKey = intPreferencesKey("subtitle_size")
     private val subtitleVerticalOffsetKey = intPreferencesKey("subtitle_vertical_offset")
     private val subtitleBoldKey = booleanPreferencesKey("subtitle_bold")
@@ -1274,6 +1286,13 @@ class PlayerSettingsDataStore @Inject constructor(
                         muteFilterEnabled = prefs[muteFilterEnabledKey] ?: false,
                         muteFilterWholeLine = prefs[muteFilterWholeLineKey] ?: false,
                         muteFilterHideSubtitles = prefs[muteFilterHideSubtitlesKey] ?: false,
+                        muteFilterPresets = prefs[muteFilterPresetsKey] ?: MUTE_FILTER_DEFAULT_PRESETS,
+                        muteFilterAllowedWords = prefs[muteFilterAllowedWordsKey] ?: emptySet(),
+                        muteFilterCustomWords = prefs[muteFilterCustomWordsKey]
+                            ?.split('\n')
+                            ?.map { it.trim() }
+                            ?.filter { it.isNotEmpty() }
+                            .orEmpty(),
                         size = prefs[subtitleSizeKey] ?: 100,
                         verticalOffset = prefs[subtitleVerticalOffsetKey] ?: 5,
                         bold = prefs[subtitleBoldKey] ?: false,
@@ -2071,6 +2090,32 @@ class PlayerSettingsDataStore @Inject constructor(
     suspend fun setMuteFilterHideSubtitles(enabled: Boolean) {
         store().edit { prefs ->
             prefs[muteFilterHideSubtitlesKey] = enabled
+        }
+    }
+
+    suspend fun setMuteFilterPresetEnabled(presetId: String, enabled: Boolean) {
+        store().edit { prefs ->
+            val current = prefs[muteFilterPresetsKey] ?: MUTE_FILTER_DEFAULT_PRESETS
+            prefs[muteFilterPresetsKey] = if (enabled) current + presetId else current - presetId
+        }
+    }
+
+    /** Switches one built-in word on or off. Words are stored lower-case. */
+    suspend fun setMuteFilterWordAllowed(word: String, allowed: Boolean) {
+        val key = word.trim().lowercase()
+        store().edit { prefs ->
+            val current = prefs[muteFilterAllowedWordsKey] ?: emptySet()
+            prefs[muteFilterAllowedWordsKey] = if (allowed) current + key else current - key
+        }
+    }
+
+    suspend fun setMuteFilterCustomWords(words: List<String>) {
+        val cleaned = words.map { it.trim().replace(Regex("\\s+"), " ") }
+            .filter { it.isNotEmpty() }
+            .distinctBy { it.lowercase() }
+            .take(MUTE_FILTER_MAX_CUSTOM_WORDS)
+        store().edit { prefs ->
+            prefs[muteFilterCustomWordsKey] = cleaned.joinToString("\n")
         }
     }
 
